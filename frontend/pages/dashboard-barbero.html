@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BarberKing — Mi Agenda</title>
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/dashboard.css" />
+</head>
+<body>
+
+<div class="dashboard">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="sidebar__brand">
+      <div class="sidebar__logo">💈 BarberKing<span>Panel de barbero</span></div>
+    </div>
+    <nav class="sidebar__nav">
+      <a class="nav-item active" data-section="agenda" href="#">
+        <span class="nav-item__icon">📅</span> Mi Agenda
+      </a>
+      <a class="nav-item" data-section="historial" href="#">
+        <span class="nav-item__icon">🕐</span> Historial
+      </a>
+    </nav>
+    <div class="sidebar__footer">
+      <div class="user-info">
+        <div class="user-avatar">✂</div>
+        <div class="user-details">
+          <div class="user-name">—</div>
+          <div class="user-role">Barbero</div>
+        </div>
+      </div>
+      <button id="btn-logout" class="btn btn--ghost btn--full btn--sm">Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <!-- ── Contenido ── -->
+  <main class="main-content">
+
+    <!-- ═══ AGENDA ═══ -->
+    <section id="agenda" class="section section--active">
+      <div class="page-header">
+        <h1 class="page-title">Mi Agenda</h1>
+        <p class="page-subtitle">Citas del día y próximas</p>
+      </div>
+
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="stat-card">
+          <div class="stat-card__icon">📅</div>
+          <div class="stat-card__value" id="stat-hoy">—</div>
+          <div class="stat-card__label">Citas hoy</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__icon">⏳</div>
+          <div class="stat-card__value" id="stat-pendientes">—</div>
+          <div class="stat-card__label">Pendientes</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__icon">✅</div>
+          <div class="stat-card__value" id="stat-completadas">—</div>
+          <div class="stat-card__label">Completadas</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__header">
+          <h2 class="card__title">Citas pendientes y confirmadas</h2>
+          <input id="filter-fecha-barbero" type="date" class="form-control" style="max-width:200px" />
+        </div>
+        <div id="agenda-list" class="citas-grid">
+          <div class="loading-spinner-center"><span class="spinner spinner--lg"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ HISTORIAL ═══ -->
+    <section id="historial" class="section">
+      <div class="page-header">
+        <h1 class="page-title">Historial</h1>
+        <p class="page-subtitle">Todas tus citas pasadas</p>
+      </div>
+      <div class="card">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>Cliente</th><th>Servicio</th><th>Fecha</th><th>Hora</th><th>Estado</th><th>Valor</th></tr>
+            </thead>
+            <tbody id="historial-tbody">
+              <tr><td colspan="6" class="loading-cell"><span class="spinner"></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/utils.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const user = Utils.requireAuth(['barbero']);
+  if (!user) return;
+
+  document.querySelectorAll('.user-name').forEach(el => el.textContent = user.nombre);
+
+  const navLinks = document.querySelectorAll('[data-section]');
+  const sections = document.querySelectorAll('.section');
+
+  function showSection(id) {
+    sections.forEach(s => s.classList.toggle('section--active', s.id === id));
+    navLinks.forEach(l => l.classList.toggle('active', l.dataset.section === id));
+  }
+
+  navLinks.forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      const sec = link.dataset.section;
+      showSection(sec);
+      if (sec === 'historial') loadHistorial();
+    });
+  });
+
+  document.getElementById('btn-logout')?.addEventListener('click', () => BK.Auth.logout());
+
+  async function loadAgenda(params = {}) {
+    const container = document.getElementById('agenda-list');
+    container.innerHTML = '<div class="loading-spinner-center"><span class="spinner spinner--lg"></span></div>';
+    try {
+      const res = await BK.Appointments.getAll(params);
+      const citas = res.data.citas.filter(c => ['pendiente','confirmada','en_progreso'].includes(c.estado));
+
+      const hoy = new Date().toISOString().split('T')[0];
+      document.getElementById('stat-hoy').textContent         = res.data.citas.filter(c => c.fecha === hoy).length;
+      document.getElementById('stat-pendientes').textContent  = res.data.citas.filter(c => c.estado === 'pendiente').length;
+      document.getElementById('stat-completadas').textContent = res.data.citas.filter(c => c.estado === 'completada').length;
+
+      if (!citas.length) { container.innerHTML = '<p class="empty-msg">Sin citas activas.</p>'; return; }
+      container.innerHTML = '';
+      citas.forEach(c => {
+        const card = document.createElement('div');
+        card.className = 'cita-card';
+        card.innerHTML = `
+          <div class="cita-card__header">
+            <div>
+              <h3 class="cita-card__servicio">${c.servicio?.nombre || '—'}</h3>
+              <p class="cita-card__barbero">👤 ${c.cliente?.nombre || '—'} · 📞 ${c.cliente?.telefono || 'Sin tel.'}</p>
+            </div>
+            ${Utils.statusBadge(c.estado)}
+          </div>
+          <div class="cita-card__body">
+            <span>📅 ${Utils.formatDate(c.fecha)}</span>
+            <span>🕐 ${Utils.formatTime(c.horaInicio)} – ${Utils.formatTime(c.horaFin)}</span>
+            <span>💰 ${Utils.formatCurrency(c.precioFinal)}</span>
+          </div>
+          ${c.notas ? `<p class="cita-card__notas">📝 ${c.notas}</p>` : ''}
+          <div style="display:flex;gap:8px;margin-top:12px">
+            ${c.estado === 'pendiente' ? `<button class="btn btn--outline btn--sm btn-confirm" data-id="${c.id}">Confirmar</button>` : ''}
+            ${c.estado === 'confirmada' ? `<button class="btn btn--primary btn--sm btn-start" data-id="${c.id}">Iniciar</button>` : ''}
+            ${c.estado === 'en_progreso' ? `<button class="btn btn--primary btn--sm btn-complete" data-id="${c.id}">Completar</button>` : ''}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll('.btn-confirm').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          await BK.Appointments.update(btn.dataset.id, { estado: 'confirmada' });
+          Utils.showToast('Cita confirmada'); loadAgenda();
+        });
+      });
+      container.querySelectorAll('.btn-start').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          await BK.Appointments.update(btn.dataset.id, { estado: 'en_progreso' });
+          Utils.showToast('Cita iniciada'); loadAgenda();
+        });
+      });
+      container.querySelectorAll('.btn-complete').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          await BK.Appointments.update(btn.dataset.id, { estado: 'completada' });
+          Utils.showToast('¡Cita completada!'); loadAgenda();
+        });
+      });
+    } catch (err) { container.innerHTML = `<p class="empty-msg">${err.message}</p>`; }
+  }
+
+  async function loadHistorial() {
+    const tbody = document.getElementById('historial-tbody');
+    try {
+      const res = await BK.Appointments.getAll();
+      if (!res.data.citas.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty-cell">Sin historial</td></tr>'; return; }
+      tbody.innerHTML = res.data.citas.map(c => `
+        <tr>
+          <td>${c.cliente?.nombre || '—'}</td>
+          <td>${c.servicio?.nombre || '—'}</td>
+          <td>${Utils.formatDate(c.fecha)}</td>
+          <td>${Utils.formatTime(c.horaInicio)}</td>
+          <td>${Utils.statusBadge(c.estado)}</td>
+          <td>${Utils.formatCurrency(c.precioFinal)}</td>
+        </tr>
+      `).join('');
+    } catch { tbody.innerHTML = '<tr><td colspan="6" class="empty-cell">Error</td></tr>'; }
+  }
+
+  document.getElementById('filter-fecha-barbero')?.addEventListener('change', e => {
+    loadAgenda(e.target.value ? { fecha: e.target.value } : {});
+  });
+
+  loadAgenda();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BarberKing — Mi Cuenta</title>
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/dashboard.css" />
+</head>
+<body>
+
+<div class="dashboard">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="sidebar__brand">
+      <div class="sidebar__logo">💈 BarberKing<span>Panel de cliente</span></div>
+    </div>
+    <nav class="sidebar__nav">
+      <a class="nav-item active" data-section="nueva-cita" href="#">
+        <span class="nav-item__icon">➕</span> Nueva Cita
+      </a>
+      <a class="nav-item" data-section="mis-citas" href="#">
+        <span class="nav-item__icon">📅</span> Mis Citas
+      </a>
+    </nav>
+    <div class="sidebar__footer">
+      <div class="user-info">
+        <div class="user-avatar">👤</div>
+        <div class="user-details">
+          <div class="user-name">—</div>
+          <div class="user-role">Cliente</div>
+        </div>
+      </div>
+      <button id="btn-logout" class="btn btn--ghost btn--full btn--sm">Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <!-- ── Contenido ── -->
+  <main class="main-content">
+
+    <!-- ═══ NUEVA CITA ═══ -->
+    <section id="nueva-cita" class="section section--active">
+      <div class="page-header">
+        <h1 class="page-title">Agendar Cita</h1>
+        <p class="page-subtitle">Selecciona servicio, barbero, fecha y hora disponible</p>
+      </div>
+
+      <div class="card">
+        <form id="form-nueva-cita">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+            <div class="form-group">
+              <label class="form-label" for="sel-servicio">Servicio</label>
+              <select id="sel-servicio" class="form-control" required>
+                <option value="">Cargando...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="sel-barbero">Barbero</label>
+              <select id="sel-barbero" class="form-control" required>
+                <option value="">Cargando...</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:24px">
+            <label class="form-label" for="sel-fecha">Fecha</label>
+            <input id="sel-fecha" type="date" class="form-control" required style="max-width:220px" />
+          </div>
+
+          <div class="slots-section">
+            <p class="slots-label">Horarios disponibles</p>
+            <div id="slots-grid" class="slots-grid">
+              <p class="slots-empty">Selecciona barbero y fecha para ver horarios</p>
+            </div>
+          </div>
+
+          <div class="selected-time-display">
+            Hora seleccionada: <strong id="selected-time">—</strong>
+          </div>
+
+          <div class="form-group" style="margin-bottom:24px">
+            <label class="form-label" for="notas">Notas (opcional)</label>
+            <textarea id="notas" class="form-control" rows="3" placeholder="Ej: quiero corte fade, navaja en el cuello..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn--primary">Confirmar Cita</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ═══ MIS CITAS ═══ -->
+    <section id="mis-citas" class="section">
+      <div class="page-header">
+        <h1 class="page-title">Mis Citas</h1>
+        <p class="page-subtitle">Historial y citas próximas</p>
+      </div>
+      <div id="mis-citas-list" class="citas-grid">
+        <div class="loading-spinner-center"><span class="spinner spinner--lg"></span></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/utils.js"></script>
+<script src="../js/dashboard-cliente.js"></script>
+</body>
+</html>

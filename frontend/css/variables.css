@@ -1,0 +1,79 @@
+/* ================================================================
+   variables.css — Design tokens globales BarberKing
+================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+:root {
+  /* ── Colores ── */
+  --clr-bg:        #0f0f0f;
+  --clr-surface:   #1a1a1a;
+  --clr-surface-2: #242424;
+  --clr-border:    #2e2e2e;
+  --clr-gold:      #c9a84c;
+  --clr-gold-light:#e2c47a;
+  --clr-gold-dim:  rgba(201,168,76,0.12);
+  --clr-text:      #f0ece4;
+  --clr-text-muted:#9a9490;
+  --clr-danger:    #e05252;
+  --clr-success:   #52a882;
+  --clr-info:      #5286e0;
+  --clr-warning:   #d4a843;
+
+  /* ── Tipografía ── */
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body:    'DM Sans', sans-serif;
+
+  /* ── Espaciado ── */
+  --space-xs:  4px;
+  --space-sm:  8px;
+  --space-md:  16px;
+  --space-lg:  24px;
+  --space-xl:  40px;
+  --space-2xl: 64px;
+
+  /* ── Bordes ── */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+
+  /* ── Sombras ── */
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 20px rgba(0,0,0,0.4);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,0.5);
+  --shadow-gold: 0 0 20px rgba(201,168,76,0.2);
+
+  /* ── Transiciones ── */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 150ms;
+  --dur-med:  300ms;
+}
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--clr-bg);
+  color: var(--clr-text);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--clr-gold); text-decoration: none; transition: color var(--dur-fast); }
+a:hover { color: var(--clr-gold-light); }
+
+img { display: block; max-width: 100%; }
+
+input, select, textarea, button { font-family: inherit; }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--clr-surface); }
+::-webkit-scrollbar-thumb { background: var(--clr-border); border-radius: var(--radius-full); }
+::-webkit-scrollbar-thumb:hover { background: var(--clr-gold); }

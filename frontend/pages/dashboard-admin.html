@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BarberKing — Administración</title>
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/dashboard.css" />
+</head>
+<body>
+
+<div class="dashboard">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="sidebar__brand">
+      <div class="sidebar__logo">💈 BarberKing<span>Panel de administración</span></div>
+    </div>
+    <nav class="sidebar__nav">
+      <a class="nav-item active" data-section="resumen" href="#">
+        <span class="nav-item__icon">📊</span> Resumen
+      </a>
+      <a class="nav-item" data-section="citas" href="#">
+        <span class="nav-item__icon">📅</span> Todas las Citas
+      </a>
+      <a class="nav-item" data-section="servicios" href="#">
+        <span class="nav-item__icon">✂</span> Servicios
+      </a>
+      <a class="nav-item" data-section="barberos" href="#">
+        <span class="nav-item__icon">👤</span> Barberos
+      </a>
+    </nav>
+    <div class="sidebar__footer">
+      <div class="user-info">
+        <div class="user-avatar">A</div>
+        <div class="user-details">
+          <div class="user-name">—</div>
+          <div class="user-role">Administrador</div>
+        </div>
+      </div>
+      <button id="btn-logout" class="btn btn--ghost btn--full btn--sm">Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <!-- ── Contenido ── -->
+  <main class="main-content">
+
+    <!-- ═══ RESUMEN ═══ -->
+    <section id="resumen" class="section section--active">
+      <div class="page-header">
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-subtitle">Resumen general del negocio</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-card__icon">📅</div>
+          <div class="stat-card__value" id="stat-total-hoy">—</div>
+          <div class="stat-card__label">Citas hoy</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__icon">📋</div>
+          <div class="stat-card__value" id="stat-total-mes">—</div>
+          <div class="stat-card__label">Total citas</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__icon">✂</div>
+          <div class="stat-card__value" id="stat-barberos">—</div>
+          <div class="stat-card__label">Barberos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__icon">📦</div>
+          <div class="stat-card__value" id="stat-servicios">—</div>
+          <div class="stat-card__label">Servicios</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__icon">💰</div>
+          <div class="stat-card__value" id="stat-ingresos" style="font-size:1.2rem">—</div>
+          <div class="stat-card__label">Ingresos totales</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__header">
+          <h2 class="card__title">Citas de hoy</h2>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Cliente</th><th>Servicio</th><th>Barbero</th><th>Hora</th><th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="resumen-citas-body">
+              <tr><td colspan="5" class="loading-cell"><span class="spinner"></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ TODAS LAS CITAS ═══ -->
+    <section id="citas" class="section">
+      <div class="page-header">
+        <h1 class="page-title">Todas las Citas</h1>
+        <p class="page-subtitle">Gestiona y actualiza el estado de cada cita</p>
+      </div>
+
+      <div class="card">
+        <div class="card__header">
+          <div class="form-group" style="flex-direction:row;align-items:center;gap:12px;margin:0">
+            <label class="form-label" style="margin:0;white-space:nowrap">Filtrar por fecha:</label>
+            <input id="filter-fecha" type="date" class="form-control" style="max-width:200px" />
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Cliente</th><th>Servicio</th><th>Barbero</th><th>Fecha / Hora</th><th>Estado</th><th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="citas-tbody">
+              <tr><td colspan="7" class="loading-cell"><span class="spinner"></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SERVICIOS ═══ -->
+    <section id="servicios" class="section">
+      <div class="page-header">
+        <h1 class="page-title">Servicios</h1>
+        <p class="page-subtitle">Catálogo de servicios de la barbería</p>
+      </div>
+
+      <div class="card">
+        <div class="card__header">
+          <h2 class="card__title">Catálogo</h2>
+          <button id="btn-nuevo-servicio" class="btn btn--primary btn--sm">+ Nuevo servicio</button>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>Nombre</th><th>Categoría</th><th>Duración</th><th>Precio</th><th>Acciones</th></tr>
+            </thead>
+            <tbody id="servicios-tbody">
+              <tr><td colspan="5" class="loading-cell"><span class="spinner"></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ BARBEROS ═══ -->
+    <section id="barberos" class="section">
+      <div class="page-header">
+        <h1 class="page-title">Equipo de Barberos</h1>
+        <p class="page-subtitle">Barberos activos en la barbería</p>
+      </div>
+      <div id="barberos-list" class="barberos-grid">
+        <div class="loading-spinner-center"><span class="spinner spinner--lg"></span></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ── Modal Servicio ── -->
+<div id="modal-servicio" class="modal">
+  <div class="modal__content">
+    <div class="modal__header">
+      <h2 class="modal__title">Servicio</h2>
+      <button class="modal__close" id="btn-close-svc-modal">✕</button>
+    </div>
+    <form id="form-servicio" style="display:flex;flex-direction:column;gap:16px">
+      <input type="hidden" id="svc-id" />
+      <div class="form-group">
+        <label class="form-label">Nombre del servicio</label>
+        <input id="svc-nombre" type="text" class="form-control" required />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="form-group">
+          <label class="form-label">Precio (COP)</label>
+          <input id="svc-precio" type="number" class="form-control" min="0" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Duración (min)</label>
+          <input id="svc-duracion" type="number" class="form-control" min="5" value="30" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Categoría</label>
+        <select id="svc-categoria" class="form-control">
+          <option value="corte">Corte</option>
+          <option value="barba">Barba</option>
+          <option value="combo">Combo</option>
+          <option value="tratamiento">Tratamiento</option>
+          <option value="otro">Otro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Descripción</label>
+        <textarea id="svc-descripcion" class="form-control" rows="3"></textarea>
+      </div>
+      <button type="submit" class="btn btn--primary">Guardar servicio</button>
+    </form>
+  </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/utils.js"></script>
+<script src="../js/dashboard-admin.js"></script>
+</body>
+</html>

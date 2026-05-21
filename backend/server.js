@@ -76,7 +76,7 @@ app.use(errorHandler);
 const start = async () => {
   await connectDB();
   // En desarrollo sincroniza sin borrar datos; en producción usa migraciones
-  await sequelize.sync({ alter: process.env.NODE_ENV === 'development' });
+await sequelize.sync({ alter: false });
 
   app.listen(PORT, () => {
     console.log('\n💈 ========================================');

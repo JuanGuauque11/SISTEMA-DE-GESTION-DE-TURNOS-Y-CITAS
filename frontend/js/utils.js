@@ -31,7 +31,7 @@ function redirectByRole(rol) {
     barbero: 'pages/dashboard-barbero.html',
     cliente: 'pages/dashboard-cliente.html',
   };
-  window.location.href = routes[rol] || '../index.html';
+  window.location.href = routes[rol] || '*/frontend/index.html';
 }
 
 // ── Toast / Notificaciones ────────────────────────────────────────

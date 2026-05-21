@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
-const { getAll, getById, update } = require('../controllers/barber.controller');
 const { authenticate, authorize } = require('../middleware/auth.middleware');
+const { getAll, getById, update, toggleStatus } = require('../controllers/barber.controller');
 
 /**
  * @swagger
@@ -74,4 +74,27 @@ router.get('/:id', getById);
  */
 router.put('/:id', authenticate, authorize('admin', 'barbero'), update);
 
+/**
+ * @swagger
+ * /api/barbers/{id}/toggle-status:
+ *   put:
+ *     summary: Activar o desactivar un barbero
+ *     tags: [Barberos]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: integer }
+ *         description: ID del barbero
+ *     responses:
+ *       200:
+ *         description: Estado del barbero actualizado correctamente
+ *       403:
+ *         description: Solo el admin puede realizar esta acción
+ *       404:
+ *         description: Barbero no encontrado
+ */
+router.put('/:id/toggle-status', authenticate, authorize('admin'), toggleStatus);
 module.exports = router;

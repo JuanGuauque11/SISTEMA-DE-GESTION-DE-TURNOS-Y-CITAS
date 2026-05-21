@@ -52,7 +52,7 @@ const Auth = {
   },
   logout() {
     clearSession();
-    window.location.href = '/index.html';
+    window.location.href = '/frontend/index.html';
   },
   isLoggedIn() {
     return !!getToken();

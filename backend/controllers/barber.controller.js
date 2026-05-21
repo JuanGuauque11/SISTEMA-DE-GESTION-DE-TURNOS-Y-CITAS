@@ -51,4 +51,23 @@ const update = async (req, res, next) => {
   }
 };
 
-module.exports = { getAll, getById, update };
+/**
+ * PUT /api/barbers/:id/toggle-status
+ */
+const toggleStatus = async (req, res, next) => {
+  try {
+    const barber = await Barber.findByPk(req.params.id, { include: barberIncludes });
+    if (!barber) return res.status(404).json({ success: false, message: 'Barbero no encontrado.' });
+
+    // Desactivar/activar el usuario asociado al barbero
+    const nuevoEstado = !barber.activo;
+    await barber.update({ activo: nuevoEstado });
+    await User.update({ activo: nuevoEstado }, { where: { id: barber.userId } });
+
+    const accion = nuevoEstado ? 'activado' : 'desactivado';
+    res.json({ success: true, message: `Barbero ${accion} correctamente.`, data: { barbero: barber, activo: nuevoEstado } });
+  } catch (error) {
+    next(error);
+  }
+};
+module.exports = { getAll, getById, update, toggleStatus };

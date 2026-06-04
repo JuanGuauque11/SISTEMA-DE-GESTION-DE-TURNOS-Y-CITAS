@@ -81,7 +81,7 @@ router.put('/:id', authenticate, authorize('admin', 'barbero'), update);
  *     summary: Activar o desactivar un barbero
  *     tags: [Barberos]
  *     security:
- *       - bearerAuth: []
+ *       - BearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
